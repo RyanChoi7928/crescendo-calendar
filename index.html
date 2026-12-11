@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crescendo 휴가 및 제설 현황 (2026년 12월)</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #E8EDF3; font-family: 'Pretendard', 'Noto Sans KR', sans-serif; color: #1E293B; padding: 16px; display: flex; justify-content: center; }
+  .board { width: 1400px; height: 850px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(15,23,42,.12); padding: 20px 28px 16px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; overflow: hidden; }
+
+  /* 헤더 */
+  .header { display: flex; justify-content: space-between; align-items: flex-end; }
+  .title-wrap .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #2563EB; margin-bottom: 4px; }
+  .title-wrap h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .title-wrap h1 span { color: #64748B; font-weight: 600; font-size: 20px; }
+  .legend { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .legend-row { display: flex; gap: 14px; align-items: center; font-size: 12px; color: #475569; }
+  .chip { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 4px; }
+  .sample { display: inline-block; width: 30px; height: 12px; border-radius: 4px; vertical-align: middle; margin-right: 4px; }
+  .sample.solid { background: #64748B; }
+  .sample.half { background: #E2E8F0; border: 1.5px dashed #64748B; }
+  .flag-sample { display: inline-flex; align-items: center; gap: 3px; background: #1E293B; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; }
+  .key-sample { display: inline-flex; align-items: center; gap: 3px; background: linear-gradient(135deg,#7C3AED,#DB2777); color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 800; }
+
+  /* 요일 헤더 */
+  .dow { display: grid; grid-template-columns: repeat(7, 1fr); border-radius: 10px 10px 0 0; overflow: hidden; }
+  .dow div { background: #1E293B; color: #fff; text-align: center; padding: 7px 0; font-size: 13px; font-weight: 700; }
+  .dow div:first-child { color: #FCA5A5; }
+  .dow div:last-child { color: #93C5FD; }
+
+  /* 캘린더 */
+  .cal { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); border-left: 1px solid #E2E8F0; border-top: 1px solid #E2E8F0; flex: 1; min-height: 0; }
+  .cell { border-right: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; padding: 3px 5px; display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 0; overflow: hidden; }
+  .cell.empty { background: #F8FAFC; }
+  .cell.weekend { background: #F8FAFC; }
+  .cell.holiday { background: #FEF2F2; }
+  .cell.busy { box-shadow: inset 0 0 0 2px #EF4444; }
+  .cell.crunch { background-image: linear-gradient(#FEF9C3, #FEF9C3); }
+  .cell.crunch.weekend { background-image: linear-gradient(#FEF3C7, #FEF3C7); }
+  .cell.crunch.holiday { background-image: linear-gradient(#FEE2E2, #FEE2E2); }
+  /* 팀 핵심 이벤트(전일) 하이라이트 */
+  .cell.keyday { background: linear-gradient(180deg, #F3E8FF 0%, #FCE7F3 100%); box-shadow: inset 0 0 0 2.5px #7C3AED; }
+  .dnum { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; height: 17px; flex-shrink: 0; }
+  .dnum.sun, .dnum.hol { color: #DC2626; }
+  .dnum.sat { color: #2563EB; }
+  .hol-label { font-size: 10px; font-weight: 700; color: #DC2626; background: #FEE2E2; padding: 1px 5px; border-radius: 4px; }
+
+  /* 제설 뱃지 */
+  .event-zone { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+  .event { background: #1E293B; color: #fff; border-radius: 5px; padding: 3px 6px; font-size: 10.5px; font-weight: 700; line-height: 1.25; display: flex; gap: 4px; align-items: flex-start; border-left: 3px solid #EF4444; }
+  .event .flag { font-size: 11px; line-height: 1.1; }
+  .event small { display: block; font-weight: 500; opacity: .85; font-size: 9.5px; }
+
+  /* 팀 핵심 이벤트 카드 */
+  .key-ribbon { font-size: 9.5px; font-weight: 800; color: #7C3AED; letter-spacing: .06em; display: flex; align-items: center; gap: 3px; margin-left: auto; }
+  .key-card { background: linear-gradient(135deg, #7C3AED, #DB2777); color: #fff; border-radius: 7px; padding: 6px 8px; box-shadow: 0 2px 6px rgba(124,58,237,.35); flex-shrink: 0; }
+  .key-card .t { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+  .key-card .s { margin-top: 3px; display: inline-block; font-size: 9.5px; font-weight: 800; background: rgba(255,255,255,.25); padding: 1px 6px; border-radius: 10px; }
+
+  /* 휴가 트랙 (담당자별 고정 줄) */
+  .tracks { display: flex; flex-direction: column; gap: 3px; margin-top: auto; flex-shrink: 0; }
+  .track { height: 18px; flex-shrink: 0; border-radius: 5px; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; padding: 0 6px; gap: 4px; white-space: nowrap; overflow: hidden; line-height: 1; }
+  .track.ph { visibility: hidden; }
+  .track.full { color: #fff; }
+  .track.half { border: 1.5px dashed; padding: 0 5px; }
+  .pm { font-size: 8.5px; font-weight: 800; padding: 0 4px; border-radius: 3px; color: #fff; line-height: 12px; margin-left: auto; }
+
+  /* 하단 요약 */
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex-shrink: 0; }
+  .card { border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 13px; border-top-width: 4px; background: #fff; }
+  .card .name { font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: baseline; }
+  .card .total { font-size: 19px; font-weight: 800; }
+  .card .total small { font-size: 11px; font-weight: 600; color: #64748B; margin-left: 2px; }
+  .card .detail { font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.4; }
+  .card .ev { margin-top: 3px; font-size: 11px; font-weight: 700; color: #1E293B; }
+  .card .ev.none { color: #94A3B8; font-weight: 500; }
+  .crunch-note { font-size: 11.5px; color: #92400E; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .crunch-note i { width: 14px; height: 10px; background: #FEF9C3; border: 1px solid #FACC15; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="header">
+    <div class="title-wrap">
+      <div class="eyebrow">CRESCENDO TEAM · LEAVE & PRODUCT SEMINAR</div>
+      <h1>Crescendo 휴가 및 제설 현황 <span>(2026년 12월)</span></h1>
+    </div>
+    <div class="legend">
+      <div class="legend-row" id="legend-people"></div>
+      <div class="legend-row">
+        <span><span class="sample solid"></span>연차 · 대체휴일 (종일)</span>
+        <span><span class="sample half"></span>오후반차 <b>PM</b></span>
+        <span><span class="flag-sample">🚩 제품설명회</span></span>
+        <span><span class="key-sample">⭐ 팀 전일 행사</span></span>
+        <span><span class="dot" style="background:#FEF9C3;border:1px solid #FACC15;display:inline-block;vertical-align:middle"></span> 연말 인원 공백 구간</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cal">
+    <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="crunch-note"><i></i>12/23~31 연말 인원 공백 집중 구간 (주말·공휴일은 휴가 표시에서 제외)</div>
+  </div>
+
+  <div class="summary" id="summary"></div>
+</div>
+
+<script>
+/* ===== 데이터: 여기만 고치면 달력과 요약이 자동으로 바뀝니다 ===== */
+const YEAR = 2026, MONTH = 12;
+const PEOPLE = [
+  { name: '최창현', color: '#059669', light: '#D1FAE5' },
+  { name: '박동준', color: '#2563EB', light: '#DBEAFE' },
+  { name: '우승연', color: '#EA580C', light: '#FFEDD5' },
+  { name: '최정연', color: '#7C3AED', light: '#EDE9FE' },
+];
+// type: 'full'(연차/대체휴일 종일, 1일) | 'pm'(오후반차, 0.5일)
+// 주말(토·일)과 공휴일은 공식 근무일이 아니므로 자동으로 휴가 표시·일수 계산에서 제외됩니다.
+const LEAVES = [
+  { who: '최창현', day: 11, type: 'pm',  label: '오후반차' },
+  { who: '최창현', from: 14, to: 15, type: 'full', label: '연차' },
+  { who: '최창현', day: 23, type: 'pm',  label: '오후반차' },
+  { who: '최창현', from: 24, to: 31, type: 'full', label: '연차' },
+  { who: '박동준', day: 18, type: 'pm',  label: '오후반차' },
+  { who: '박동준', from: 23, to: 24, type: 'full', label: '연차' },
+  { who: '우승연', from: 16, to: 17, type: 'full', label: '연차' },
+  { who: '우승연', day: 28, type: 'pm',  label: '오후반차' },
+  { who: '우승연', from: 29, to: 31, type: 'full', label: '연차' },
+  { who: '최정연', day: 10, type: 'full', label: '연차' },
+  { who: '최정연', day: 14, type: 'full', label: '대체휴일' },
+];
+const EVENTS = [
+  { day: 14, title: '다기관 제품설명회', who: ['우승연', '박동준'] },
+  { day: 15, title: '동수원병원 제품설명회', who: ['박동준'] },
+  { day: 15, title: '중대흑석병원 제품설명회', who: ['최정연'] },
+];
+// 팀 핵심 이벤트 (전일, 팀 전체)
+const KEY_EVENTS = [
+  { day: 21, title: 'ENDO 파트너사 워크샵', sub: '전일' },
+  { day: 22, title: 'ENDO YEAR END 미팅', sub: '전일' },
+];
+const HOLIDAYS = { 25: '성탄절' };
+const CRUNCH = [23, 31]; // 인원 공백 집중 구간
+/* ================================================================ */
+
+const daysIn = new Date(YEAR, MONTH, 0).getDate();
+const firstDow = new Date(YEAR, MONTH - 1, 1).getDay(); // 0=일
+const isOff = d => { const w = new Date(YEAR, MONTH - 1, d).getDay(); return w === 0 || w === 6 || HOLIDAYS[d]; };
+
+// 범례
+document.getElementById('legend-people').innerHTML = PEOPLE.map(p =>
+  `<span class="chip"><span class="dot" style="background:${p.color}"></span>${p.name}</span>`).join('');
+
+// 날짜별 전개 (주말·공휴일은 휴가 표시에서 건너뜀)
+const dayLeaves = {}, dayEvents = {}, dayKey = {};
+LEAVES.forEach(l => {
+  const a = l.day ?? l.from, b = l.day ?? l.to;
+  for (let d = a; d <= b; d++) { if (isOff(d)) continue; (dayLeaves[d] ||= []).push(l); }
+});
+EVENTS.forEach(e => (dayEvents[e.day] ||= []).push(e));
+KEY_EVENTS.forEach(e => (dayKey[e.day] ||= []).push(e));
+
+// 그리드
+const weeks = Math.ceil((firstDow + daysIn) / 7);
+const grid = document.getElementById('grid');
+grid.style.gridTemplateRows = `repeat(${weeks}, minmax(0, 1fr))`;
+let html = '';
+for (let i = 0; i < weeks * 7; i++) {
+  const d = i - firstDow + 1;
+  if (d < 1 || d > daysIn) { html += '<div class="cell empty"></div>'; continue; }
+  const dow = i % 7, isHol = HOLIDAYS[d];
+  const cls = ['cell'];
+  if (isHol) cls.push('holiday'); else if (dow === 0 || dow === 6) cls.push('weekend');
+  if (d >= CRUNCH[0] && d <= CRUNCH[1]) cls.push('crunch');
+  const ev = dayEvents[d] || [], ke = dayKey[d] || [], lv = dayLeaves[d] || [];
+  if (ke.length) cls.push('keyday');
+  if (ev.length && lv.length) cls.push('busy');
+  const numCls = isHol || dow === 0 ? (isHol ? 'hol' : 'sun') : dow === 6 ? 'sat' : '';
+  let c = `<div class="${cls.join(' ')}"><div class="dnum ${numCls}">${d}`
+    + (isHol ? `<span class="hol-label">${HOLIDAYS[d]}</span>` : '')
+    + (ke.length ? `<span class="key-ribbon">⭐ 팀 전일 행사</span>` : '')
+    + `</div>`;
+  if (ke.length) {
+    c += ke.map(e => `<div class="key-card"><div class="t">${e.title}</div><span class="s">${e.sub}</span></div>`).join('');
+  }
+  if (ev.length) {
+    c += '<div class="event-zone">'
+      + ev.map(e => `<div class="event"><span class="flag">🚩</span><span>${e.title}<small>${e.who.join(' · ')}</small></span></div>`).join('')
+      + '</div>';
+  }
+  // 담당자별 고정 트랙 (막대 안에는 짧게: 이름 + 종류)
+  const tracks = PEOPLE.map(p => {
+    const l = lv.find(x => x.who === p.name);
+    if (!l) return '<div class="track ph"></div>';
+    const short = l.label === '오후반차' ? '반차' : l.label;
+    if (l.type === 'full')
+      return `<div class="track full" style="background:${p.color}">${p.name} ${short}</div>`;
+    return `<div class="track half" style="background:${p.light};border-color:${p.color};color:${p.color}">${p.name} ${short}<span class="pm" style="background:${p.color}">PM</span></div>`;
+  });
+  c += '<div class="tracks">' + tracks.join('') + '</div></div>';
+  html += c;
+}
+grid.innerHTML = html;
+
+// 요약 카드 (주말·공휴일 제외하고 계산)
+document.getElementById('summary').innerHTML = PEOPLE.map(p => {
+  let total = 0, full = 0, pm = 0, alt = 0;
+  LEAVES.filter(l => l.who === p.name).forEach(l => {
+    const a = l.day ?? l.from, b = l.day ?? l.to;
+    for (let d = a; d <= b; d++) {
+      if (isOff(d)) continue;
+      if (l.type === 'pm') { total += 0.5; pm += 1; }
+      else { total += 1; if (l.label === '대체휴일') alt += 1; else full += 1; }
+    }
+  });
+  const parts = [];
+  if (full) parts.push(`연차 ${full}일`);
+  if (alt) parts.push(`대체휴일 ${alt}일`);
+  if (pm) parts.push(`오후반차 ${pm}회(0.5일)`);
+  const myEv = EVENTS.filter(e => e.who.includes(p.name));
+  const evHtml = myEv.length
+    ? myEv.map(e => `<div class="ev">🚩 12/${e.day} ${e.title}${e.who.length > 1 ? ' (공동)' : ''}</div>`).join('')
+    : '<div class="ev none">제품설명회 일정 없음</div>';
+  return `<div class="card" style="border-top-color:${p.color}">
+    <div class="name" style="color:${p.color}">${p.name}<span class="total">${total}<small>일 사용</small></span></div>
+    <div class="detail">${parts.join(' · ')}</div>${evHtml}</div>`;
+}).join('');
+</script>
+</body>
+</html>
